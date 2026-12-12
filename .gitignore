@@ -1,0 +1,25 @@
+# 凭证与登录态：永不入库
+state/
+**/state/
+*.secret
+.env
+config*.json
+!config.example.json
+
+# 数据与备份
+data/
+backups/
+export/
+processed/
+
+# 清单与日志（可能含文档标题/token）
+*.jsonl
+manifests/
+*.log
+
+# wandao 源码（AGPL，单独克隆，不 vendor）
+wandao/
+
+__pycache__/
+*.pyc
+.DS_Store

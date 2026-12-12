@@ -1,0 +1,13 @@
+diff --git a/plugins/yuque/backend/export_yuque.py b/plugins/yuque/backend/export_yuque.py
+--- a/plugins/yuque/backend/export_yuque.py
++++ b/plugins/yuque/backend/export_yuque.py
+@@ -390,3 +390,8 @@
+     if tag == "blockquote":
+-        return text(el.innerText)
++        lines = []
++        for child in el.children:
++            rendered = block(child) if is_block(child) else inline(child)
++            if rendered:
++                lines.extend(rendered.split("\n"))
++        return "\n".join("> " + line if line else ">" for line in lines)
+     return None

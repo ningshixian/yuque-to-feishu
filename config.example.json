@@ -1,0 +1,37 @@
+{
+  "feishu": {
+    "app_id": "cli_xxxxxxxxxxxxxxxx",
+    "secret_env": "FEISHU_APP_SECRET"
+  },
+  "books": [
+    {
+      "slug": "notes",
+      "yuque_url": "https://www.yuque.com/<你的语雀用户名>/notes",
+      "wiki_root_token": "<飞书 Wiki 首页链接末段>",
+      "expected_docs": 10
+    }
+  ],
+  "commands": {
+    "export": "python3 ./wandao/<按你的 wandao 版本填写导出命令> --skip-attachments --out {out_dir} {yuque_url}",
+    "import": "python3 ./wandao/<按你的 wandao 版本填写导入命令> --image-max-width {image_max_width} --src {src_dir} --wiki {wiki_root_token}"
+  },
+  "paths": {
+    "export_dir": "./data/export",
+    "processed_dir": "./data/processed",
+    "backup_dir": "./data/backups",
+    "state_dir": "./state",
+    "wandao_dir": "./wandao"
+  },
+  "options": {
+    "image_max_width": 760,
+    "import_parallel": 3,
+    "keep_backups": 2,
+    "min_formal_ratio": 0.5,
+    "max_root_items": 5000
+  },
+  "cleanup": {
+    "extra_wiki_root_token": "",
+    "duplicate_title_keywords": [],
+    "delete_all_root_md": false
+  }
+}
