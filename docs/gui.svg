@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+<rect width="1280" height="820" fill="#0f1115"/>
+<text x="36" y="52" font-size="26" font-weight="700" fill="#e8eaf0">语雀 → 飞书迁移</text>
+<text x="36" y="82" font-size="15" fill="#9aa3b2">本地界面 · 只在本机运行 · 删除类操作先干跑预览、二次确认才执行</text>
+<rect x="28" y="104" width="380" height="688" rx="14" fill="#171a21" stroke="#262b36"/>
+<rect x="424" y="104" width="828" height="688" rx="14" fill="#171a21" stroke="#262b36"/>
+<text x="52" y="142" font-size="17" font-weight="600" fill="#e8eaf0">① 配置</text>
+<text x="52" y="172" font-size="13" fill="#9aa3b2">飞书 App ID</text>
+<rect x="52" y="180" width="332" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="64" y="204" font-size="14" fill="#6b7484">cli_xxxxxxxx</text>
+<text x="52" y="238" font-size="13" fill="#9aa3b2">App Secret（只在内存，不落盘）</text>
+<rect x="52" y="246" width="332" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="64" y="270" font-size="14" fill="#6b7484">••••••••</text>
+<rect x="52" y="304" width="332" height="252" rx="10" fill="none" stroke="#2c3342" stroke-dasharray="5 4"/>
+<text x="68" y="332" font-size="13" fill="#9aa3b2">语雀知识库地址</text>
+<rect x="68" y="340" width="300" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="80" y="364" font-size="14" fill="#6b7484">https://www.yuque.com/用户名/库名</text>
+<text x="68" y="398" font-size="13" fill="#9aa3b2">飞书 Wiki 首页链接</text>
+<rect x="68" y="406" width="300" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="80" y="430" font-size="14" fill="#6b7484">粘贴整条链接</text>
+<text x="68" y="464" font-size="13" fill="#9aa3b2">预期篇数</text>
+<rect x="68" y="472" width="300" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="80" y="496" font-size="14" fill="#6b7484">语雀里数一下</text>
+<rect x="52" y="572" width="128" height="40" rx="9" fill="#232833"/>
+<text x="116.0" y="598" font-size="14" text-anchor="middle" fill="#e8eaf0">+ 添加知识库</text>
+<text x="52" y="638" font-size="13" fill="#9aa3b2">wandao 命令模板（可后填）</text>
+<rect x="52" y="646" width="332" height="38" rx="8" fill="#10131a" stroke="#262b36"/>
+<text x="64" y="670" font-size="14" fill="#6b7484">含 --skip-attachments</text>
+<rect x="52" y="716" width="104" height="40" rx="9" fill="#4f8cff"/>
+<text x="104.0" y="742" font-size="14" text-anchor="middle" fill="#ffffff">保存配置</text>
+<text x="448" y="142" font-size="17" font-weight="600" fill="#e8eaf0">② 运行</text>
+<rect x="448" y="160" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="462" y="190" font-size="14" font-weight="600" fill="#e8eaf0">1. preflight</text>
+<text x="462" y="214" font-size="13" fill="#9aa3b2">体检</text>
+<rect x="646" y="160" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="660" y="190" font-size="14" font-weight="600" fill="#e8eaf0">2. export</text>
+<text x="660" y="214" font-size="13" fill="#9aa3b2">语雀导出</text>
+<rect x="844" y="160" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="858" y="190" font-size="14" font-weight="600" fill="#e8eaf0">3. preprocess</text>
+<text x="858" y="214" font-size="13" fill="#9aa3b2">预处理</text>
+<rect x="1042" y="160" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="1056" y="190" font-size="14" font-weight="600" fill="#e8eaf0">4. import</text>
+<text x="1056" y="214" font-size="13" fill="#9aa3b2">导入飞书</text>
+<rect x="448" y="246" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="462" y="276" font-size="14" font-weight="600" fill="#e8eaf0">5. verify</text>
+<text x="462" y="300" font-size="13" fill="#9aa3b2">对账扫描</text>
+<rect x="646" y="246" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="660" y="276" font-size="14" font-weight="600" fill="#e8eaf0">6. repair</text>
+<text x="660" y="300" font-size="13" fill="#9aa3b2">公式修复（干跑）</text>
+<rect x="844" y="246" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="858" y="276" font-size="14" font-weight="600" fill="#e8eaf0">7. cleanup</text>
+<text x="858" y="300" font-size="13" fill="#9aa3b2">副产品清理（干跑）</text>
+<rect x="1042" y="246" width="186" height="72" rx="10" fill="#10131a" stroke="#262b36"/>
+<text x="1056" y="276" font-size="14" font-weight="600" fill="#e8eaf0">8. backup</text>
+<text x="1056" y="300" font-size="13" fill="#9aa3b2">回导出备份</text>
+<rect x="448" y="342" width="780" height="8" rx="4" fill="#232833"/>
+<rect x="448" y="368" width="150" height="40" rx="9" fill="#4f8cff"/>
+<text x="523.0" y="394" font-size="14" text-anchor="middle" fill="#ffffff">▶ 一键全流程</text>
+<rect x="612" y="368" width="110" height="40" rx="9" fill="#232833"/>
+<text x="667.0" y="394" font-size="14" text-anchor="middle" fill="#e8eaf0">全部库 ▾</text>
+<rect x="736" y="368" width="76" height="40" rx="9" fill="#232833"/>
+<text x="774.0" y="394" font-size="14" text-anchor="middle" fill="#e8eaf0">体检</text>
+<rect x="826" y="368" width="76" height="40" rx="9" fill="#232833"/>
+<text x="864.0" y="394" font-size="14" text-anchor="middle" fill="#e8eaf0">对账</text>
+<rect x="916" y="368" width="76" height="40" rx="9" fill="#232833"/>
+<text x="954.0" y="394" font-size="14" text-anchor="middle" fill="#e8eaf0">备份</text>
+<rect x="448" y="424" width="168" height="40" rx="9" fill="#232833"/>
+<text x="532.0" y="450" font-size="14" text-anchor="middle" fill="#e8eaf0">公式修复·干跑预览</text>
+<rect x="630" y="424" width="110" height="40" rx="9" fill="#3a2326"/>
+<text x="685.0" y="450" font-size="14" text-anchor="middle" fill="#8a5a5a">确认真修</text>
+<rect x="754" y="424" width="186" height="40" rx="9" fill="#232833"/>
+<text x="847.0" y="450" font-size="14" text-anchor="middle" fill="#e8eaf0">副产品清理·干跑预览</text>
+<rect x="954" y="424" width="110" height="40" rx="9" fill="#3a2326"/>
+<text x="1009.0" y="450" font-size="14" text-anchor="middle" fill="#8a5a5a">确认真删</text>
+<text x="448" y="496" font-size="13" fill="#e0a63c">真修/真删按钮在对应干跑预览完成后才解锁；删除进回收站，可恢复。</text>
+<rect x="448" y="514" width="780" height="254" rx="10" fill="#0b0d11" stroke="#262b36"/>
+<text x="468" y="544" font-size="13" fill="#3fb97c">[1/8] preflight 体检 … ✓</text>
+<text x="468" y="572" font-size="13" fill="#3fb97c">[2/8] export 语雀导出 … ✓ 119 篇</text>
+<text x="468" y="600" font-size="13" fill="#e8eaf0">[3/8] preprocess 预处理 …</text>
+</svg>
