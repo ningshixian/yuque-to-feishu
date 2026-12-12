@@ -136,6 +136,10 @@ class Config:
                                 "{wiki_root_token} {image_max_width}），见 README")
         return problems
 
+    def set_secret(self, value):
+        """GUI 密码框注入：只存进程内存，永不落盘/进日志。"""
+        self._secret_cache = (value or "").strip() or None
+
     def secret(self):
         """环境变量优先，否则终端隐藏输入；进程内缓存，all 不重复索要。"""
         if self._secret_cache:

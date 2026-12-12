@@ -25,6 +25,46 @@ REQUIRED_PERMISSIONS = [
     "wiki:wiki", "wiki:node:create",
 ]
 
+STAGE_ORDER = ["preflight", "export", "preprocess", "import",
+               "verify", "repair", "cleanup", "backup"]
+STAGE_LABELS = {"preflight": "体检", "export": "语雀导出", "preprocess": "预处理",
+                "import": "导入飞书", "verify": "对账扫描", "repair": "公式修复（干跑）",
+                "cleanup": "副产品清理（干跑）", "backup": "回导出备份"}
+# 失败时给用户的下一步：修什么 + 重跑哪条
+STAGE_HINTS = {
+    "preflight": "按上面 ✗ 逐项修配置/权限，修完重跑: python3 -m y2f preflight",
+    "export": "多半是 wandao 命令模板或语雀登录态问题。先手动跑通单库导出命令，"
+              "改好 config.commands.export 后重跑: python3 -m y2f export"
+              "（已导出的库自动跳过）",
+    "preprocess": "检查 data/export 里该库导出是否完整，重跑: python3 -m y2f preprocess",
+    "import": "检查飞书应用权限/Wiki 管理员/wandao 导入命令。重跑: python3 -m y2f import"
+              "（已导入的库自动跳过，不会重复导入）",
+    "verify": "对账发现待修项或飞书不可达。看上面报告，修复走 repair（先干跑），"
+              "重跑: python3 -m y2f verify",
+    "repair": "看上面失败项；先 repair --one 验证一块渲染，再 repair --yes。"
+              "已修的块复跑不会重复改。",
+    "cleanup": "看干跑清单逐项核对，确认后 cleanup --yes；删除进回收站可恢复，"
+               "复跑干跑对账。",
+    "backup": "看上面失败项（多为图片/附件下载失败），重跑: python3 -m y2f backup"
+              "（图片硬链接复用上一份，不重下）。",
+}
+
+_progress_fn = None
+
+
+def set_progress(fn):
+    """GUI/外部进度回调：fn(event_dict)。None 恢复默认（只打印）。"""
+    global _progress_fn
+    _progress_fn = fn
+
+
+def emit(kind, **kw):
+    if _progress_fn:
+        try:
+            _progress_fn({"kind": kind, **kw})
+        except Exception:
+            pass
+
 
 def stamp():
     return datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -88,7 +128,7 @@ def local_md_count(book_dir):
 # ---------------- preflight ----------------
 
 def stage_preflight(cfg, offline=False):
-    print("== preflight ==")
+    print("== preflight（逐项体检，✗ 必须修，⚠ 建议处理）==")
     problems = cfg.validate(need_feishu=True)
     for p in problems:
         print("  ✗", p)
@@ -99,6 +139,31 @@ def stage_preflight(cfg, offline=False):
     for stage in ("export", "import"):
         if not cfg.commands.get(stage):
             print(f"  ⚠ commands.{stage} 未配置，{stage} 阶段跑不了（见 README 填 wandao 命令）")
+    tpl = cfg.commands.get("export", "")
+    if tpl and "--skip-attachments" not in tpl:
+        print("  ⚠ export 模板缺 --skip-attachments，附件下载可能卡死整库导出")
+    tpl = cfg.commands.get("import", "")
+    if tpl and "{image_max_width}" not in tpl and "760" not in tpl:
+        print("  ⚠ import 模板未见图片宽度参数，建议 --image-max-width 760")
+    if not cfg.expected_docs_total():
+        print("  ⚠ expected_docs 合计为 0：repair/cleanup 真执行会被熔断拒绝，先数篇数填上")
+    if os.environ.get(cfg.secret_env):
+        print(f"  ✓ 环境变量 {cfg.secret_env} 已设置（不显示值）")
+    else:
+        print(f"  · {cfg.secret_env} 未设置，运行时隐藏输入 App Secret（正常）")
+    try:
+        free = shutil.disk_usage(cfg.base_dir).free
+        print(f"  磁盘可用 {free / 1e9:.1f} GB" +
+              ("  ⚠ 偏紧，图片多的库建议预留 5GB+" if free < 5e9 else ""))
+    except OSError:
+        pass
+    browsers = ["/Applications/Google Chrome.app", "/Applications/Microsoft Edge.app",
+                shutil.which("google-chrome") or "", shutil.which("chromium") or "",
+                shutil.which("microsoft-edge") or ""]
+    if any(b and os.path.exists(b) for b in browsers):
+        print("  ✓ 检测到 Chrome/Edge（语雀隔离登录用）")
+    else:
+        print("  ⚠ 未检测到 Chrome/Edge，export 登录阶段需要装一个")
     print(f"  知识库 {len(cfg.books)} 个，预期文档合计 {cfg.expected_docs_total() or '未填'}")
     # wandao 补丁检查：blockquote 用 innerText 是已知公式空白 bug
     exporter = os.path.join(cfg.wandao_dir, "plugins/yuque/backend/export_yuque.py")
@@ -204,6 +269,10 @@ def _run_books(cfg, stage, template, guard):
                 print(f"  {slug}: 执行异常 {e}")
                 rc = 1
             results[slug] = rc
+            emit("book_done", stage=stage, slug=slug, rc=rc,
+                 done=len(results), total=len(todo))
+            print(f"  [{stage} {len(results)}/{len(todo)}] {slug} "
+                  + ("✓" if rc == 0 else f"✗ rc={rc}"), flush=True)
             if rc == 0:
                 done[slug] = "done"
                 with open(state_path, "w", encoding="utf-8") as f:
@@ -694,19 +763,42 @@ def stage_backup(cfg):
 
 def stage_all(cfg):
     """一条命令跑完整流程。repair/cleanup 只干跑：看完清单单独 --yes，
-    不给 all 绕过人工确认的机会。"""
-    for name, fn in [("preflight", lambda: stage_preflight(cfg)),
-                     ("export", lambda: stage_export(cfg)),
-                     ("preprocess", lambda: stage_preprocess(cfg)),
-                     ("import", lambda: stage_import(cfg)),
-                     ("verify", lambda: stage_verify(cfg)),
-                     ("repair", lambda: stage_repair(cfg)),
-                     ("cleanup", lambda: stage_cleanup(cfg)),
-                     ("backup", lambda: stage_backup(cfg))]:
-        rc = fn()
-        if rc not in (0,):
-            print(f"阶段 {name} 返回 {rc}，流水线停止。修好后可单独重跑该阶段。")
+    不给 all 绕过人工确认的机会。失败停在当前阶段并给修复指引，
+    已完成阶段/库靠断点状态跳过，重跑 all 即可续。"""
+    books = "、".join(b["slug"] for b in cfg.books)
+    print(f"== 一键全流程：{len(cfg.books)} 个库（{books}），共 {len(STAGE_ORDER)} 阶段 ==")
+    print("repair/cleanup 在 all 里只干跑出清单，绝不自动删除；确认后单独 --yes。")
+    fns = {"preflight": lambda: stage_preflight(cfg),
+           "export": lambda: stage_export(cfg),
+           "preprocess": lambda: stage_preprocess(cfg),
+           "import": lambda: stage_import(cfg),
+           "verify": lambda: stage_verify(cfg),
+           "repair": lambda: stage_repair(cfg),
+           "cleanup": lambda: stage_cleanup(cfg),
+           "backup": lambda: stage_backup(cfg)}
+    t_all = time.time()
+    for i, name in enumerate(STAGE_ORDER, 1):
+        print(f"\n── [{i}/{len(STAGE_ORDER)}] {name} {STAGE_LABELS[name]} ──", flush=True)
+        emit("stage_start", stage=name, index=i, total=len(STAGE_ORDER))
+        t0 = time.time()
+        try:
+            rc = fns[name]()
+        except Exception as e:
+            rc = 2
+            print(f"✗ {name} 异常: {e}")
+        emit("stage_done", stage=name, index=i, total=len(STAGE_ORDER), rc=rc,
+             seconds=round(time.time() - t0, 1))
+        if rc != 0:
+            print(f"\n✗ 停在 [{i}/{len(STAGE_ORDER)}] {name}（返回 {rc}）。"
+                  f"前面 {i - 1} 个阶段已完成，不会重做。")
+            print("下一步:", STAGE_HINTS[name])
+            print("修好后重跑 python3 -m y2f all 即可从断点续。")
             return rc
-    print("全流程完成（repair/cleanup 为干跑报告）。核对清单后单独跑 "
-          "repair --one → repair --yes → cleanup --yes → verify。")
+        print(f"✓ {name} 完成（{time.time() - t0:.0f}s）")
+    print(f"\n🎉 全流程完成（共 {time.time() - t_all:.0f}s）。"
+          "repair/cleanup 为干跑报告，核对清单后依次跑：")
+    print("  python3 -m y2f repair --one   # 先修一块公式，人工看渲染")
+    print("  python3 -m y2f repair --yes   # 确认后全修")
+    print("  python3 -m y2f cleanup --yes  # 清云盘副产品（进回收站）")
+    print("  python3 -m y2f verify         # 最终对账应为 0 待修")
     return 0

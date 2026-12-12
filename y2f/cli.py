@@ -1,7 +1,8 @@
 import argparse
+import os
 import sys
 
-from . import stages
+from . import stages, wizard
 from .config import ConfigError, load_config
 from .feishu import FeishuError
 
@@ -13,8 +14,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         prog="y2f", parents=[common],
         description="语雀 → 飞书迁移流水线（删除类阶段默认干跑）",
-        epilog="例: python3 -m y2f preflight / python3 -m y2f --book notes all / "
-               "python3 -m y2f repair --one")
+        epilog="例: python3 -m y2f all（无 config 自动进入向导）/ "
+               "python3 -m y2f --book notes all（试迁单库）/ python3 -m y2f gui")
     sub = p.add_subparsers(dest="stage", required=True)
     sub.add_parser("preflight", parents=[common], help="环境/权限/配置检查").add_argument(
         "--offline", action="store_true", help="不联网，只查本地")
@@ -34,10 +35,32 @@ def main(argv=None):
     sub.add_parser("backup", parents=[common], help="飞书回导出本地 Markdown")
     sub.add_parser("all", parents=[common],
                    help="一条命令跑完整流程（repair/cleanup 只干跑，确认后单独 --yes）")
+    sub.add_parser("init", parents=[common], help="交互式生成 config.json（向导）")
+    g = sub.add_parser("gui", parents=[common],
+                       help="本地可视化界面（只绑 127.0.0.1，自动打开浏览器）")
+    g.add_argument("--port", type=int, default=0, help="端口（默认随机空闲端口）")
+    g.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
     args = p.parse_args(argv)
     if getattr(args, "yes", False) and getattr(args, "one", False):
         print("✗ --yes 与 --one 不能同时用：先 --one 验证渲染，再 --yes 全修")
         return 2
+    if args.stage == "init":
+        return wizard.run_wizard(args.config)
+    if args.stage == "gui":
+        from . import gui
+        return gui.serve(args.config, port=args.port,
+                         open_browser=not args.no_browser)
+    if not os.path.exists(args.config):
+        if sys.stdin.isatty():
+            print(f"未找到 {args.config}，进入配置向导（Ctrl+C 取消）。")
+            rc = wizard.run_wizard(args.config)
+            if rc != 0:
+                return rc
+        else:
+            print(f"✗ 配置文件不存在: {args.config}")
+            print("  生成配置: python3 -m y2f init（交互向导）"
+                  "或 cp config.example.json config.json 后填写")
+            return 2
     try:
         cfg = load_config(args.config)
         if args.book:
@@ -63,7 +86,10 @@ def main(argv=None):
             "backup": lambda: stages.stage_backup(cfg),
             "all": lambda: stages.stage_all(cfg),
         }
-        return dispatch[args.stage]()
+        rc = dispatch[args.stage]()
+        if rc != 0 and args.stage in stages.STAGE_HINTS:
+            print("下一步:", stages.STAGE_HINTS[args.stage])
+        return rc
     except (ConfigError, FeishuError) as e:
         print("✗", e)
         return 2

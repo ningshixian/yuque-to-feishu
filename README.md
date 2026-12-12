@@ -69,11 +69,45 @@ export 阶段会用隔离 Chrome profile 打开语雀登录页，扫码/登录�
 末段就是 `wiki_root_token`（形如 `https://my.feishu.cn/wiki/<这一段>`）。
 应用要发布一个版本、可用范围包含你自己，机器人能力在应用功能里启用。
 
-### 3. 配置
+### 3. 一键跑（推荐）
 
 ```bash
-cp config.example.json config.json   # 填 app_id、每库 slug/语雀地址/Wiki token/预期篇数
+python3 -m y2f all
 ```
+
+没有 `config.json` 时自动进入**配置向导**：逐项问 App ID、语雀库地址、
+飞书 Wiki 链接（粘贴整条链接自动解析 token）、预期篇数，生成配置后
+直接跑八阶段全流程，进度按阶段/库实时显示。App Secret 运行时隐藏输入，
+不进配置文件。先试迁单库：`python3 -m y2f --book <slug> all`。
+
+全流程里 repair/cleanup **只干跑出清单，绝不自动删除**。跑完核对清单后依次：
+
+```bash
+python3 -m y2f repair --one   # 先修一块公式，人工看渲染
+python3 -m y2f repair --yes   # 确认后全修
+python3 -m y2f cleanup --yes  # 清云盘副产品（进回收站）
+python3 -m y2f verify         # 最终对账：污染/无效公式/残留应为 0
+```
+
+中途失败会停在当前阶段并告诉你修什么、重跑哪条；已完成的阶段/库
+靠断点状态跳过，重跑 `all` 即续，不会重复导入。
+
+不想用向导也可手动配置：`cp config.example.json config.json` 后填写，
+或单独跑向导 `python3 -m y2f init`；先体检用 `python3 -m y2f preflight`
+（逐项 ✗/⚠ + 修复指引）。
+
+### 4. 可视化界面（可选）
+
+```bash
+python3 -m y2f gui
+```
+
+只绑定 127.0.0.1、自动打开浏览器：表单填配置、点按钮跑阶段/全流程、
+进度与日志实时显示，删除类操作先展示干跑清单、二次确认才执行。
+Secret 只在浏览器密码框与本机进程内存，不落盘。截图位置：`docs/gui.png`
+（界面定版后补图，见下方说明）。
+
+### 配置说明
 
 `expected_docs` 必填（语雀里数一下）：它是删除/修复熔断的对账基准，
 没填时 `repair/cleanup --yes` 会被拒绝执行。
@@ -87,17 +121,6 @@ App Secret **不要**写进 config、也不要 `export X=明文`（进 shell 历
 再把跑通的命令改成模板。占位符没填时 preflight 会直接报出来。
 export 模板必须带 `--skip-attachments`
 （流水线会强制检查）；import 建议 `--image-max-width 760`。
-
-### 4. 跑
-
-```bash
-python3 -m y2f preflight     # 先查环境/权限/Wiki 可达性
-python3 -m y2f all           # 全流程；repair/cleanup 只干跑出清单，不真删
-python3 -m y2f repair --one  # 先修一块公式，人工看渲染
-python3 -m y2f repair --yes  # 确认后全修
-python3 -m y2f cleanup --yes # 清云盘副产品（进回收站）
-python3 -m y2f verify        # 最终对账：污染/无效公式/残留应为 0
-```
 
 之后定期 `python3 -m y2f backup` 把飞书回导出本地（图片硬链接复用上一份，
 保留最近两份），本地目录可直接用 Obsidian「打开文件夹作为仓库」。
